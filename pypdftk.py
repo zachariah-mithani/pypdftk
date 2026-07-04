@@ -96,13 +96,13 @@ def fill_form(pdf_path, datas={}, out_file=None, flatten=True, drop_xfa=False):
         cleanOnFail = True
         handle, out_file = tempfile.mkstemp()
 
-    cmd = "%s %s fill_form %s output %s" % (PDFTK_PATH, pdf_path, tmp_fdf, out_file)
+    cmd = [PDFTK_PATH, pdf_path, 'fill_form', tmp_fdf, 'output', out_file]
     if flatten:
-        cmd += ' flatten'
+        cmd.append('flatten')
     if drop_xfa:
-        cmd += ' drop_xfa'
+        cmd.append('drop_xfa')
     try:
-        run_command(cmd, True)
+        run_command(cmd)
     except:
         if cleanOnFail:
             os.remove(tmp_fdf)
@@ -120,8 +120,8 @@ def dump_data_fields(pdf_path, add_id=False):
         FieldStateOption), the data for that key will be a list.
         If id is True, a unique numeric ID will be added for each PDF field.
     '''
-    cmd = "%s %s dump_data_fields" % (PDFTK_PATH, pdf_path)
-    field_data = map(lambda x: x.split(': ', 1), run_command(cmd, True))
+    cmd = [PDFTK_PATH, pdf_path, 'dump_data_fields']
+    field_data = map(lambda x: x.split(': ', 1), run_command(cmd))
     fields = [list(group) for k, group in itertools.groupby(field_data, lambda x: len(x) == 1) if not k]
     field_data = []  # Container for the whole dataset
     for i, field in enumerate(fields):  # Iterate over datasets for each PDF field.
@@ -259,12 +259,12 @@ def pdftk_cmd_util(pdf_path, action="compress",out_file=None, flatten=True):
         cleanOnFail = True
         handle, out_file = tempfile.mkstemp()
 
-    cmd = "%s %s output %s %s" % (PDFTK_PATH, pdf_path, out_file, action)
+    cmd = [PDFTK_PATH, pdf_path, 'output', out_file, action]
 
     if flatten:
-        cmd += ' flatten'
+        cmd.append('flatten')
     try:
-        run_command(cmd, True)
+        run_command(cmd)
     except:
         if cleanOnFail:
             os.remove(out_file)
